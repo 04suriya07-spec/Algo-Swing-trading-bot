@@ -1,0 +1,92 @@
+project:
+  name: "nifty_institutional_swing_system"
+  timezone: "Asia/Kolkata"
+  seed: 42
+  base_currency: "INR"
+
+data:
+  symbol: "^NSEI"
+  interval_raw: "1m"
+  start_date: "2015-01-01"
+  end_date: null
+  session:
+    start: "09:15"
+    end: "15:30"
+  paths:
+    raw: "data/raw"
+    cleaned: "data/cleaned"
+    resampled: "data/resampled"
+    live: "data/live"
+
+resampling:
+  entry_timeframe: "2h"
+  trend_timeframe: "1d"
+  align_to_session: true
+
+strategy:
+  name: "swing_trend_v1"
+  trend_ema_fast: 50
+  trend_ema_slow: 200
+  pullback_ema: 20
+  rsi_period: 14
+  rsi_lower: 45
+  rsi_upper: 60
+  pullback_threshold: 0.005
+  stop_lookback: 5
+  target_r_multiple: 2.0
+
+portfolio:
+  initial_capital: 1000000.0
+  max_open_positions: 2
+  strategy_allocations:
+    swing_trend_v1: 1.0
+  max_portfolio_exposure_pct: 0.5
+  correlation_window: 60
+
+risk:
+  risk_per_trade_pct: 0.01
+  daily_loss_limit_pct: 0.03
+  weekly_drawdown_limit_pct: 0.05
+  max_system_drawdown_pct: 0.20
+  consecutive_loss_cooldown: 3
+  volatility_size_reduction:
+    enabled: true
+    atr_window: 14
+    atr_threshold_pct: 0.02
+    reduction_factor: 0.5
+
+execution:
+  default_slippage_bps: 5
+  random_slippage_bps_std: 2
+  brokerage_per_order: 20.0
+  stt_pct: 0.00025
+  exchange_txn_pct: 0.0000345
+  gst_pct: 0.18
+  sebi_pct: 0.000001
+  stamp_duty_pct: 0.00003
+  max_retries: 3
+  retry_delay_sec: 2
+  partial_fill_probability: 0.15
+
+validation:
+  walk_forward:
+    train_bars: 500
+    test_bars: 120
+    step_bars: 120
+  monte_carlo:
+    iterations: 1000
+    slippage_shock_bps: 12
+    gap_shock_pct_std: 0.01
+
+logging:
+  level: "INFO"
+  path: "logs/system.log"
+  trade_journal_path: "logs/trade_journal.csv"
+  audit_path: "logs/audit.jsonl"
+
+broker:
+  mode: "paper"
+  kite:
+    api_key: ""
+    api_secret: ""
+    access_token: ""
